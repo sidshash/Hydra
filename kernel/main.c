@@ -24,13 +24,14 @@ void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_index){
     tss_init();
     gdt_init();
     
+    //task testing remove later
+    task_start();
+    
     k_puts("Welcome to Hydra!\n");
 
     if(sizeof(void* ) == 8) {
         k_puts("Running in 64-bit Long Mode\n"); 
     }
 
-    //task testing remove later
-    // task_start();
 
 }

@@ -59,6 +59,8 @@ static void init_kernel_pages()
 
     // vga buffer ka page bhi map karna hai kyuki wo 1mb se niche aata
     vmm_map_page(pl4, (uintptr_t)0xb8000ULL + (uintptr_t)KERNEL_VMA, (uintptr_t)0xb8000ULL, PTE_PRESENT | PTE_RW);
+
+    k_puts("kernel pages initialised\n");
 }
 
 void load_paging_table()
@@ -66,6 +68,7 @@ void load_paging_table()
     uintptr_t phys_addr = (uintptr_t)pl4 - (uintptr_t)KERNEL_VMA;
     __asm__ volatile("mov cr3, %0" ::"r"(phys_addr) : "memory");
     tty_set_buffer_ptr((uintptr_t)KERNEL_VMA);
+    k_puts("global page table loaded\n");
 }
 
 void init_hhdm_pages()
@@ -80,6 +83,8 @@ void init_hhdm_pages()
         vmm_map_page(pl4, start + (uintptr_t)KERNEL_VMA, start, PTE_PRESENT | PTE_RW);
         start += 0x1000ULL;
     }
+
+    k_puts("higher half direct memory mapped\n");
 }
 
 void vmm_init()
@@ -109,14 +114,14 @@ uintptr_t vmm_alloc_kernel_stack(){
     return above_hhdma_cur;
 }
 
-uintptr_t vmm_alloc_user_stack(uintptr_t* table)
+uintptr_t vmm_alloc_user_stack(uintptr_t table)
 {
     // 16KB stack = 4 page
     uintptr_t virt = 0x0ULL;
     for (int i = 0; i < 4; i++)
     {
         uintptr_t frame = pmm_alloc();
-        vmm_map_page((uintptr_t *)table, virt, frame, PTE_RW | PTE_PRESENT | PTE_USER);
+        vmm_map_page((uintptr_t *)phys_to_virt(table), virt, frame, PTE_RW | PTE_PRESENT | PTE_USER);
         virt += 4 * 1024;
     }
     return virt;

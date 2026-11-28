@@ -31,6 +31,8 @@ static void init_kernel_frames(){
                 set_frame_status((uint64_t)frame_pointer, 1);
                 frame_pointer += 4096 / sizeof(uint64_t*);
             }
+
+            k_puts("kernel frames initialised\n");
 }
 
 // memory length % 4096 (4kb) = remainder; memory length - remainder -> completely divisble by 4kb frames
@@ -39,6 +41,7 @@ void pmm_init(){
             uint64_t memory_length = mmap_entry.length - (mmap_entry.length % 4096);
             usable_memory_low = mmap_entry.base_address;
             usable_memory_high = usable_memory_low + memory_length;
+            k_puts("memory map parsed\n");
             init_kernel_frames();
 }
 

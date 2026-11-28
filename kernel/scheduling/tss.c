@@ -25,6 +25,7 @@ static TSS tss;
 
 void tss_init(){
   tss.rsp0 = (uint64_t)&rsp0;
+  k_puts("TSS initialised\n");
 }
 
 uint64_t get_tss(){

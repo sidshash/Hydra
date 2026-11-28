@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <arch/gdt.h>
 #include <scheduling/tss.h>
+#include <kernel/tty.h>
 #define KERNEL_CODE_ACCESS_TYPE 1 << 7 | 0b00 << 5 | 1 << 4 | 1 << 3 | 0 << 2 | 1 << 1 | 1
 #define KERNEL_DATA_ACCESS_TYPE 1 << 7 | 0b00 << 5 | 1 << 4 | 0 << 3 | 0 << 2 | 1 << 1 | 1
 #define USER_CODE_ACCESS_TYPE 1 << 7 | 0b11 << 5 | 1 << 4 | 1 << 3 | 0 << 2 | 1 << 1 | 1
@@ -55,5 +56,8 @@ void gdt_init(){
   gdtr.size = sizeof(gdt) - 1;
   gdtr.address = (uint64_t)&gdt;
 
+  k_puts("GDT initialised\n");
+
   load_gdt(&gdtr);
+  k_puts("GDT Loaded\n");
 }
