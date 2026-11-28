@@ -27,6 +27,7 @@ enum vga_color {
 void k_putc(char c);
 void k_puts(const char* s);
 void k_puti(uint64_t i);
+void k_puth(uint64_t i);
 void k_clear(void);
 void k_set_color(uint8_t color);
 void tty_set_buffer_ptr(uintptr_t new_ptr);

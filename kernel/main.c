@@ -10,18 +10,19 @@
 
 void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_index){
 
-    
-    parse_multiboot_structure(multiboot_index);
-
-    pmm_init();
-    vmm_init();
-    
-    idt_init();
-    tss_init();
-    gdt_init();
     //set color and clear screen before printing anything
     k_set_color((uint8_t) VGA_COLOR_LIGHT_GREEN | VGA_COLOR_BLACK << 4);
     k_clear();
+    
+    idt_init();
+
+    parse_multiboot_structure(multiboot_index);
+    
+    pmm_init();
+    vmm_init();
+    
+    tss_init();
+    gdt_init();
     
     k_puts("Welcome to Hydra!\n");
 
@@ -30,6 +31,6 @@ void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_index){
     }
 
     //task testing remove later
-    task_start();
+    // task_start();
 
 }

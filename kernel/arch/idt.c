@@ -6,7 +6,6 @@
 #define IDT_GATE_INTERRUPT_RING3 0b1 << 7 | 0b11 << 5 | 0b0 << 4 | 0xe
 
 ////// list of stubs to map to idt ////////////
-extern void idt_stub(void);
 //////////////////////////////////////////////
 extern void isr_stub_0(void);
 extern void isr_stub_1(void);
@@ -116,9 +115,15 @@ void exception_handler(INTERRUPT_FRAME *interrupt_frame)
     k_puts("interrupt no.: ");
     k_puti(interrupt_frame->interrupt_number);
     k_putc('\n');
-    while (1)
+    k_puts("rip: ");
+    k_puth(interrupt_frame->rip);
+    k_putc('\n');
+    for (;;)
     {
-        __asm__ volatile("cli; hlt");
+        __asm__ volatile(
+            "cli\n\t"
+            "1: hlt\n\t"
+            "jmp 1b");
     }
 }
 

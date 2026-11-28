@@ -15,11 +15,20 @@ typedef struct {
 
 static Task tasks[1024] = {0};
 
+void test_task_entry(){
+
+}
+
 void task_start(){
     //sabse pehle page table banayenge
     uintptr_t task_page_table = vmm_generate_task_page_table();
+    
     tasks[0] = (Task){
         .cr3 = task_page_table,
+        .rsp = vmm_alloc_user_stack((uintptr_t*)task_page_table),
+        .kernel_rsp = vmm_alloc_kernel_stack(),
+        .ss = 0x0ULL,
+        .rip = (uintptr_t) test_task_entry
     };
 }
 

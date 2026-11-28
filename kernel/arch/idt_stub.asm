@@ -48,12 +48,18 @@ ISR_NOERR 25
 ISR_NOERR 26
 ISR_NOERR 27
 ISR_NOERR 28
-ISR_NOERR 29
-ISR_NOERR 30
+ISR_ERR 29
+ISR_ERR 30
 ISR_NOERR 31
 
 common_isr:
-    mov rdi, rsp
+    mov rbx, rsp            ; rbx = exact pointer to INTERRUPT_FRAME [int_no, err_code, rip, ...]
+    and rsp, -16            ; align RSP to 16 bytes
+    sub rsp, 8              ; keep RSP 16-byte aligned right before 'call' (since 'call' pushes 8 bytes)
+
+    mov rdi, rbx            ; pass &INTERRUPT_FRAME in rdi
     call exception_handler
-    add rsp, 16; pop int number and error code 2 * 8 = 16
+
+    mov rsp, rbx            ; restore exact stack pointer to int_no
+    add rsp, 16             ; pop int_no and err_code
     iretq

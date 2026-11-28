@@ -154,8 +154,8 @@ higher_half_entry:
   mov rax, KERNEL_VMA
   add rsp, rax
 
-  call kernel_main
 	cli
+  call kernel_main
 .hang:	hlt
 	jmp .hang
 .end:
