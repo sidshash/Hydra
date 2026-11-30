@@ -32,3 +32,7 @@ uint64_t get_tss(){
   return (uint64_t)&tss;
 }
 
+void tss_set_rsp0(uintptr_t rsp0){
+  tss.rsp0 = rsp0;
+}
+

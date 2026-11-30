@@ -2,6 +2,7 @@
 #include <mm/pmm.h>
 #include <kernel/tty.h>
 #include <kernel/string.h>
+
 #define MAX_PAGE_TABLE_SIZE 512
 #define PTE_PRESENT (1ULL << 0)
 #define PTE_RW (1ULL << 1)
@@ -99,9 +100,7 @@ static uintptr_t phys_to_virt(uintptr_t phys){
     return phys + (uintptr_t)KERNEL_VMA;
 }
 
-uintptr_t vmm_alloc(uintptr_t* table, uint16_t flags, uint8_t pages){
 
-}
 
 uintptr_t vmm_alloc_kernel_stack(){
     // 8KB stack = 2 page
@@ -124,6 +123,8 @@ uintptr_t vmm_alloc_user_stack(uintptr_t table)
         vmm_map_page((uintptr_t *)phys_to_virt(table), virt, frame, PTE_RW | PTE_PRESENT | PTE_USER);
         virt += 4 * 1024;
     }
+    //copy kernel 
+    memcpy(&((uintptr_t*)phys_to_virt(table))[256], &pl4[256], 256*8);
     return virt;
 }
 

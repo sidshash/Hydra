@@ -39,6 +39,8 @@ extern void isr_stub_28(void);
 extern void isr_stub_29(void);
 extern void isr_stub_30(void);
 extern void isr_stub_31(void);
+// system call stub
+extern void isr_stub_128(void);
 
 static void(*isr_stubs[32]) = {
     isr_stub_0,
@@ -137,7 +139,6 @@ static void set_idt_descriptor(uint8_t entry, uint64_t isr, uint8_t gate)
     idt[entry].offset_higher = isr >> 32;
     idt[entry].resrved = 0;
 }
-
 void idt_init()
 {
     for (uint8_t entry = 0; entry < 32; entry++)
@@ -151,6 +152,7 @@ void idt_init()
         {
             set_idt_descriptor(entry, (uint64_t)isr_stubs[entry], IDT_GATE_INTERRUPT);
         }
+        set_idt_descriptor(128, (uint64_t)isr_stub_128, IDT_GATE_INTERRUPT_RING3);
     }
 
     k_puts("IDT initialised\n");

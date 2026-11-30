@@ -5,7 +5,7 @@
 #include <mm/pmm.h>
 #include <mm/vmm.h>
 #include <arch/multiboot_parser.h>
-#include <scheduling/task.h>
+#include <scheduling/scheduler.h>
 
 
 void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_index){
@@ -21,11 +21,12 @@ void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_index){
     pmm_init();
     vmm_init();
     
-    tss_init();
+    tss_init(); // initiate this before becsuse gdt loads it
     gdt_init();
     
     //task testing remove later
-    task_start();
+    schedular_init();
+
     
     k_puts("Welcome to Hydra!\n");
 

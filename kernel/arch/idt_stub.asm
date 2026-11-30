@@ -2,6 +2,8 @@ global idt_stub
 
 extern exception_handler
 
+extern systemcall_handler
+
 idt_stub:
 
 %macro ISR_NOERR 1
@@ -51,6 +53,15 @@ ISR_NOERR 28
 ISR_ERR 29
 ISR_ERR 30
 ISR_NOERR 31
+
+;system call stub
+global isr_stub_128
+isr_stub_128:
+    push rax
+    mov rdi, rsp
+    call systemcall_handler
+    add rsp, 8
+    iretq
 
 common_isr:
     mov rbx, rsp            ; rbx = exact pointer to INTERRUPT_FRAME [int_no, err_code, rip, ...]

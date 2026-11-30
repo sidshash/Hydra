@@ -2,14 +2,14 @@ global load_gdt
 
 load_gdt:
     lgdt [rdi];  first argument -> address of gdt 
+    call .reload_segments
     pop rax
-    mov rcx, cs
-    push rcx
+    push 0x08
     push rax
     retfq
 
 .reload_segments:
-    xor ax, ax
+    mov ax, 0x10
     mov ds, ax
     mov es, ax
     mov ss, ax

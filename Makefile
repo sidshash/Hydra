@@ -16,7 +16,8 @@ C_SRCS := kernel/main.c \
           $(wildcard kernel/scheduling/*.c) \
           $(wildcard kernel/mm/*.c) 
 
-ASM_SRCS := $(filter-out kernel/arch/boot.asm, $(wildcard kernel/arch/*.asm))
+ASM_SRCS := $(filter-out kernel/arch/boot.asm, $(wildcard kernel/arch/*.asm)) \
+			$(wildcard kernel/scheduling/*.asm)
 
 OBJS := $(ENTRY_OBJ) \
 		$(patsubst %.asm, build/%.o, $(ASM_SRCS)) \
@@ -60,6 +61,12 @@ $(OS_ISO): $(KERNEL_ELF) iso/boot/grub/grub.cfg
 # Run in QEMU
 run: $(OS_ISO)
 	qemu-system-x86_64 -cdrom $(OS_ISO)
+
+debug: $(OS_ISO)
+	qemu-system-x86_64 -cdrom $(OS_ISO) -m 512M -d int,cpu_reset,guest_errors -D build/qemu.log -no-reboot -no-shutdown -accel tcg
+
+gdb:	$(OS_ISO)
+	qemu-system-x86_64 -cdrom $(OS_ISO) -m 512M -s -S
 
 clean:
 	rm -rf build

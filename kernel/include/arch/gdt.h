@@ -9,6 +9,7 @@ typedef struct {
   uint8_t segment;
   uint8_t base_high;
   uint32_t base_higher;
+  uint32_t reserved;
 } __attribute__((packed)) SEGMENT_DESCRIPTOR_16B;
 
 typedef struct {

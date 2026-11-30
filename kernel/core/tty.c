@@ -11,7 +11,7 @@ struct Char {
 	uint8_t color;
 };
 
-static volatile struct  Char* buffer = (struct Char*) 0xB8000;
+static struct  Char* buffer = (struct Char*) 0xB8000;
 
 
 

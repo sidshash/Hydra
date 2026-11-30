@@ -61,6 +61,7 @@ uint64_t pmm_alloc(){
 
         return frame_address;
     }
+    return 0;
 }
 
 void pmm_free(){
