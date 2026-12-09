@@ -12,7 +12,7 @@ static void run(){
 
 void schedular_init(){
     tasks[0] = task_create();
-    k_puts("Schedular Initiated\n Starting Tasks");
+    k_puts("Schedular Initiated\nStarting Tasks\n");
     run();
 }
 

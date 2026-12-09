@@ -19,13 +19,13 @@ static uintptr_t free_stack_bases[MAX_TASKS];
 
 uintptr_t above_hhdma_cur = 1;
 
-static uintptr_t next(uintptr_t *current_table, uint16_t idx)
+static uintptr_t next(uintptr_t *current_table, uint16_t idx, uint8_t flags)
 {
     if (!(current_table[idx] & PTE_PRESENT))
     {
         uint64_t frame = pmm_alloc();
         memset((void *)(frame + (uintptr_t)KERNEL_VMA), 0, 4096);
-        current_table[idx] = frame | PTE_PRESENT | PTE_RW;
+        current_table[idx] = frame | flags;
     }
     return (uintptr_t)(current_table[idx] & ~0xfffULL);
 }
@@ -40,9 +40,9 @@ void vmm_map_page(uintptr_t* table, uintptr_t virtual_address, uintptr_t physica
     uint16_t pl1i = (virtual_address >> 12) & 0x1FF;
 
 
-    uintptr_t *pl3 = (uintptr_t *)(next(table, pl4i) + (uintptr_t)KERNEL_VMA);
-    uintptr_t *pl2 = (uintptr_t *)(next(pl3, pl3i) + (uintptr_t)KERNEL_VMA);
-    uintptr_t *pl1 = (uintptr_t *)(next(pl2, pl2i) + (uintptr_t)KERNEL_VMA);
+    uintptr_t *pl3 = (uintptr_t *)(next(table, pl4i, flags) + (uintptr_t)KERNEL_VMA);
+    uintptr_t *pl2 = (uintptr_t *)(next(pl3, pl3i, flags) + (uintptr_t)KERNEL_VMA);
+    uintptr_t *pl1 = (uintptr_t *)(next(pl2, pl2i, flags) + (uintptr_t)KERNEL_VMA);
 
     pl1[pl1i] = (physical_address & ~0xfffULL) | flags;
 }
@@ -96,36 +96,44 @@ void vmm_init()
     load_paging_table();
 }
 
-static uintptr_t phys_to_virt(uintptr_t phys){
+uintptr_t phys_to_virt(uintptr_t phys){
     return phys + (uintptr_t)KERNEL_VMA;
 }
 
-
+uintptr_t vmm_alloc(uintptr_t table, uintptr_t *cur)
+{
+    uintptr_t frame = pmm_alloc();
+    memset((void *)phys_to_virt(frame), 0, 4096);
+    vmm_map_page((uintptr_t *)phys_to_virt(table), *cur, frame, PTE_RW | PTE_PRESENT | PTE_USER);
+    *cur += 4 * 1024;
+    return frame;
+}
 
 uintptr_t vmm_alloc_kernel_stack(){
     // 8KB stack = 2 page
     for (int i = 0; i < 2; i++)
     {
         uintptr_t frame = pmm_alloc();
+        memset((void *)phys_to_virt(frame), 0, 4096);
         vmm_map_page((uintptr_t *)pl4, above_hhdma_cur, frame, PTE_RW | PTE_PRESENT);
         above_hhdma_cur += 4 * 1024;
     }
     return above_hhdma_cur;
 }
 
-uintptr_t vmm_alloc_user_stack(uintptr_t table)
+uintptr_t vmm_alloc_user_stack(uintptr_t table, uintptr_t* virt)
 {
     // 16KB stack = 4 page
-    uintptr_t virt = 0x0ULL;
     for (int i = 0; i < 4; i++)
     {
         uintptr_t frame = pmm_alloc();
-        vmm_map_page((uintptr_t *)phys_to_virt(table), virt, frame, PTE_RW | PTE_PRESENT | PTE_USER);
-        virt += 4 * 1024;
+        memset((void *)phys_to_virt(frame), 0, 4096);
+        vmm_map_page((uintptr_t *)phys_to_virt(table), *virt, frame, PTE_RW | PTE_PRESENT | PTE_USER);
+        *virt += 4 * 1024;
     }
     //copy kernel 
     memcpy(&((uintptr_t*)phys_to_virt(table))[256], &pl4[256], 256*8);
-    return virt;
+    return *virt;
 }
 
 uintptr_t vmm_generate_task_page_table()

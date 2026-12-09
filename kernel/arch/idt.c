@@ -160,6 +160,7 @@ void idt_init()
     idt_load();
 }
 
+
 void idt_load()
 {
     __asm__ volatile("lidt %0" ::"m"(idtr));

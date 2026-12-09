@@ -28,6 +28,10 @@ SECTIONS
 	.rodata ALIGN(4K) : AT(ADDR(.rodata) - KERNEL_VMA)
 	{
 		*(.rodata*)
+		. = ALIGN(8);
+		__initcalls_start = .;
+		KEEP(*(.initcalls))
+		__initcalls_end = .;
 	}
 
 	/* Read-write data (initialized) */

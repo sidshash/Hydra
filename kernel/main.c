@@ -6,12 +6,13 @@
 #include <mm/vmm.h>
 #include <arch/multiboot_parser.h>
 #include <scheduling/scheduler.h>
+#include <drivers/core.h>
 
 
 void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_index){
 
     //set color and clear screen before printing anything
-    k_set_color((uint8_t) VGA_COLOR_LIGHT_GREEN | VGA_COLOR_BLACK << 4);
+    k_set_color((uint8_t) VGA_COLOR_WHITE | VGA_COLOR_BLACK << 4);
     k_clear();
     
     idt_init();
@@ -23,6 +24,9 @@ void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_index){
     
     tss_init(); // initiate this before becsuse gdt loads it
     gdt_init();
+
+    //initcalls
+    run_initcalls();
     
     //task testing remove later
     schedular_init();

@@ -1,16 +1,21 @@
-global port_inb
-global port_outb
+global inb
+global outb
+global io_wait
 
-
-port_inb:
-    mov dx, [esp + 4]
-    xor eax, eax
+inb:
+    mov dx, di
+    xor rax, rax
     in al, dx 
     ret
 
-port_outb:
-    mov dx, [esp + 4]
-    mov al, [esp + 8]
+outb:
+    mov dx, di
+    mov al, sil
     out dx, al 
     ret
 
+io_wait:
+    mov dx, 0x80
+    mov al, 0
+    out dx, al
+    ret
