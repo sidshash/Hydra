@@ -7,21 +7,16 @@ ASFLAGS := -f elf64
 CFLAGS  := -DDEBUG -g -ffreestanding -masm=intel -mcmodel=kernel -fno-pic -fno-pie -mgeneral-regs-only -Og -Wall -Wextra -Ikernel/include -MMD -MP
 LDFLAGS := -T kernel/linker.ld -nostdlib
 
-ENTRY_OBJ := build/kernel/arch/boot.o
+ENTRY_OBJ := build/kernel/arch/boot/boot.o
 
-C_SRCS := kernel/main.c \
-          $(wildcard kernel/core/*.c) \
-          $(wildcard kernel/drivers/*.c) \
-          $(wildcard kernel/arch/*.c) \
-          $(wildcard kernel/scheduling/*.c) \
-          $(wildcard kernel/mm/*.c) 
+C_SRCS := $(shell find kernel -type f -name '*.c')
 
-ASM_SRCS := $(filter-out kernel/arch/boot.asm, $(wildcard kernel/arch/*.asm)) \
-			$(wildcard kernel/scheduling/*.asm)
+ASM_SRCS := $(filter-out kernel/arch/boot/boot.asm, $(shell find kernel -type f -name '*.asm'))
 
 OBJS := $(ENTRY_OBJ) \
 		$(patsubst %.asm, build/%.o, $(ASM_SRCS)) \
 		$(patsubst %.c, build/%.o, $(C_SRCS)) 
+
 DEPS := $(OBJS:.o=.d)
 
 KERNEL_ELF := build/kernel.elf
@@ -33,7 +28,7 @@ OS_ISO     := build/os.iso
 all: $(OS_ISO)
 
 # Explicitly assemble NASM boot.asm
-$(ENTRY_OBJ): kernel/arch/boot.asm
+$(ENTRY_OBJ): kernel/arch/boot/boot.asm
 	@mkdir -p $(dir $@)
 	$(AS) $(ASFLAGS) $< -o $@ 
 
@@ -60,7 +55,7 @@ $(OS_ISO): $(KERNEL_ELF) iso/boot/grub/grub.cfg
 
 # Run in QEMU
 run: $(OS_ISO)
-	qemu-system-x86_64 -cdrom $(OS_ISO)
+	qemu-system-x86_64 -cdrom $(OS_ISO) -m 512 -bios /usr/share/edk2/x64/OVMF.4m.fd
 
 debug: $(OS_ISO)
 	qemu-system-x86_64 -cdrom $(OS_ISO) -m 512M -d int,cpu_reset,guest_errors -D build/qemu.log -no-reboot -no-shutdown -accel tcg
